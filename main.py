@@ -55,3 +55,10 @@ def delete_application(application_id: int):
             return
     raise HTTPException(status_code=404, detail="Application not found")
 
+@app.put("/applications/{application_id}", response_model=Application)
+def update_application(application_id: int, data: ApplicationIn):
+    item = get_application(application_id)
+    updated = Application(id=item.id, **data.model_dump())
+    applications[applications.index(item)] = updated
+    return updated
+
