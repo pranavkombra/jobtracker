@@ -40,8 +40,10 @@ def create_application(data: ApplicationIn):
 
 
 @app.get("/applications", response_model=list[Application])
-def list_applications():
-    return applications
+def list_applications(status: Status | None = None):
+    if status is None:
+        return applications
+    return [item for item in applications if item.status == status]
 
 
 @app.get("/applications/{application_id}", response_model=Application)
