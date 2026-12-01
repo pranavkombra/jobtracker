@@ -43,3 +43,12 @@ def get_application(application_id: int):
         if item.id == application_id:
             return item
     raise HTTPException(status_code=404, detail="Application not found")
+    
+@app.delete("/applications/{application_id}", status_code=204)
+def delete_application(application_id: int):
+    for item in applications:
+        if item.id == application_id:
+            applications.remove(item)
+            return
+    raise HTTPException(status_code=404, detail="Application not found")
+
