@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-
+from itertools import count
 app = FastAPI(title="Job Application Tracker")
 
 
@@ -18,7 +18,10 @@ class Application(ApplicationIn):
 
 # Temporary storage: cleared every time the server restarts
 applications: list[Application] = []
+next_id = count(1)
 
+# inside create_application
+    new_item = Application(id=next(next_id), **data.model_dump())
 
 @app.get("/")
 def home():
