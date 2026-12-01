@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from itertools import count
+from typing import Literal
 app = FastAPI(title="Job Application Tracker")
 
 
@@ -8,7 +9,10 @@ class ApplicationIn(BaseModel):
     """Data the user sends."""
     company: str = Field(min_length=1)
     role: str = Field(min_length=1)
-    status: str = "applied"
+    Status = Literal["applied", "interview", "offer", "rejected"]  # above class ApplicationIn
+
+# inside ApplicationIn
+    status: Status = "applied"
 
 
 class Application(ApplicationIn):
