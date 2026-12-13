@@ -27,35 +27,12 @@ def list_applications(status: Status | None = None):
     if status is None:
         return applications
     return [item for item in applications if item.status == status]  
-
 @app.post("/applications", response_model=Application, status_code=201)
 def create_application(data: ApplicationIn):
-    new_item = Application(id=len(applications) + 1, **data.model_dump())
+    new_item = Application(id=next(next_id), **data.model_dump())
     applications.append(new_item)
     return new_item
 
-
-@app.get("/applications", response_model=list[Application])
-def list_applications(status: Status | None = None):
-    if status is None:
-        return applications
-    return [item for item in applications if item.status == status]
-
-
-@app.get("/applications/{application_id}", response_model=Application)
-def get_application(application_id: int):
-    for item in applications:
-        if item.id == application_id:
-            return item
-    raise HTTPException(status_code=404, detail="Application not found")
-    
-@app.delete("/applications/{application_id}", status_code=204)
-def delete_application(application_id: int):
-    for item in applications:
-        if item.id == application_id:
-            applications.remove(item)
-            return
-    raise HTTPException(status_code=404, detail="Application not found")
 
 @app.put("/applications/{application_id}", response_model=Application)
 def update_application(application_id: int, data: ApplicationIn):
@@ -63,4 +40,15 @@ def update_application(application_id: int, data: ApplicationIn):
     updated = Application(id=item.id, **data.model_dump())
     applications[applications.index(item)] = updated
     return updated
+
+
+@app.delete("/applications/{application_id}", status_code=204)
+
+def delete_application(application_id: int):
+    for item in applications:
+        if item.id == application_id:
+            applications.remove(item)
+            return
+    raise HTTPException(status_code=404, detail="Application not found")
+
 
