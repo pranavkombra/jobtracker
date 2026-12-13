@@ -12,25 +12,21 @@ class ApplicationIn(BaseModel):
     Status = Literal["applied", "interview", "offer", "rejected"]  # above class ApplicationIn
 
 # inside ApplicationIn
+Status = Literal["applied", "interview", "offer", "rejected"]
+
+
+class ApplicationIn(BaseModel):
+    """Data the user sends."""
+    company: str = Field(min_length=1)
+    role: str = Field(min_length=1)
     status: Status = "applied"
 
 
-class Application(ApplicationIn):
-    """Data the API returns (includes an id)."""
-    id: int
-
-
-# Temporary storage: cleared every time the server restarts
-applications: list[Application] = []
-next_id = count(1)
-
-# inside create_application
-    new_item = Application(id=next(next_id), **data.model_dump())
-
-@app.get("/")
-def home():
-    return {"message": "Job Tracker API is running. Open /docs to try it."}
-
+@app.get("/applications", response_model=list[Application])
+def list_applications(status: Status | None = None):
+    if status is None:
+        return applications
+    return [item for item in applications if item.status == status]  
 
 @app.post("/applications", response_model=Application, status_code=201)
 def create_application(data: ApplicationIn):
