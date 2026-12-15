@@ -16,7 +16,6 @@ class ApplicationIn(BaseModel):
     status: Status = "applied"
 
 
-
 class Application(ApplicationIn):
     """Data the API returns."""
     id: int
@@ -33,7 +32,6 @@ def get_application(application_id: int) -> Application:
     raise HTTPException(status_code=404, detail="Application not found")
 
 
-
 @app.get("/applications", response_model=list[Application])
 def list_applications(status: Status | None = None):
     if status is None:
@@ -48,7 +46,6 @@ def read_application(application_id: int):
 
 @app.post("/applications", response_model=Application, status_code=201)
 def create_application(data: ApplicationIn):
-
     new_item = Application(id=next(next_id), **data.model_dump())
     applications.append(new_item)
     return new_item
@@ -58,11 +55,17 @@ def create_application(data: ApplicationIn):
 def update_application(application_id: int, data: ApplicationIn):
     item = get_application(application_id)
     updated = Application(id=item.id, **data.model_dump())
-    applications[applications.index(item)] = updated
+    idx = applications.index(item)
+    applications[idx] = updated
     return updated
 
 
 @app.delete("/applications/{application_id}", status_code=204)
 def delete_application(application_id: int):
-    applications.remove(get_application(application_id))
+    item = get_application(application_id)
+    applications.remove(item)
+    return None
+
+
+
 
